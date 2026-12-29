@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => EnsurePermission::class,
             'active' => EnsureActiveUser::class,
         ]);
+        $middleware->trustProxies(at: '*');
         $middleware->append(SecurityHeaders::class);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/');

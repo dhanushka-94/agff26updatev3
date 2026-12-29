@@ -174,7 +174,7 @@ class SnapshotService
             $insert = self::onlyColumns($data, $columns);
             $insert['id'] = (int) $data['id'];
             $insert['fullName'] = (string) $data['fullName'];
-            $insert['created_at'] = $data['created_at'] ?? now()->format('Y-m-d H:i:s');
+            $insert['created_at'] = $data['created_at'] ?? LankaTime::api();
             if (!empty($insert['import_id']) && !in_array((int) $insert['import_id'], $importIds, true)) {
                 $insert['import_id'] = null;
             }

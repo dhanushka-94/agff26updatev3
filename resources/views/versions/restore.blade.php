@@ -16,7 +16,7 @@
         <div class="detail-item"><div class="k">Type</div><div class="v">{{ $snapshot->snapshot_type }}</div></div>
         <div class="detail-item"><div class="k">Contacts</div><div class="v">{{ number_format($snapshot->contacts_count) }}</div></div>
         <div class="detail-item"><div class="k">References</div><div class="v">{{ number_format($snapshot->references_count) }}</div></div>
-        <div class="detail-item"><div class="k">Created</div><div class="v">{{ $snapshot->created_at }}</div></div>
+        <div class="detail-item"><div class="k">Created</div><div class="v">{{ lk_datetime($snapshot->created_at) }}</div></div>
         <div class="detail-item"><div class="k">Status</div><div class="v">{{ $snapshot->status }}</div></div>
     </div>
 </div>

@@ -1,0 +1,159 @@
+AGRI STAFF BULK DATA FEEDER
+MOBILE APP DEVELOPER HANDOFF
+
+Send this note to the mobile app developer.
+Do NOT put the real API token in this file.
+Send the token separately in a private message.
+
+============================================================
+1. WHAT TO USE
+============================================================
+Live base URL:
+https://agristaff.olexto.com/api
+
+Keep the same endpoint URLs and JSON shape as the previous PHP system.
+
+Mobile endpoints (read-only token):
+- GET    https://agristaff.olexto.com/api/contacts.php
+- GET    https://agristaff.olexto.com/api/references.php
+- GET    https://agristaff.olexto.com/api/versions.php
+
+The mobile token cannot create, update, or delete references.
+Those writes need an admin login in the web system.
+PATCH on references.php returns 405.
+POST, PUT, PATCH, and DELETE on contacts.php or versions.php return 405.
+
+Timezone: Asia/Colombo
+Response format: JSON
+
+============================================================
+2. TOKEN
+============================================================
+The real API token is NOT in this note.
+
+Ask the project owner for the token separately.
+Then send it on every request in one of these headers:
+
+X-Api-Token: YOUR_API_TOKEN
+
+or
+
+Authorization: Bearer YOUR_API_TOKEN
+
+Do not send the token as:
+https://agristaff.olexto.com/api/contacts.php?token=YOUR_API_TOKEN
+That returns 401.
+
+This token is read-only.
+GET and HEAD are allowed.
+POST, PUT, and DELETE with this token return 403.
+
+If a build is leaked, the project owner can disable or rotate the token.
+After rotation, the old token stops working.
+
+============================================================
+3. SUCCESS ENVELOPE
+============================================================
+{
+  "status": "success",
+  "timestamp": "YYYY-MM-DD HH:MM:SS",
+  "data": {},
+  "meta": {}
+}
+
+timestamp is Sri Lanka time.
+
+============================================================
+4. CONTACTS
+============================================================
+GET https://agristaff.olexto.com/api/contacts.php?page=1&per_page=50
+
+Query parameters:
+- page         Default 1
+- per_page     Default 50, maximum 100
+- search       Name, office, phone, or email
+- sort_by      id, fullName, title, designation, department, institute, regional_station, unit, created_at
+- sort_order   ASC or DESC
+
+Default sort: id ASC
+Use contact.id as the unique record key.
+Nested reference objects include id, display_id, and name.
+display_id is the display order.
+
+Live sample meta:
+{
+  "total": 3694,
+  "page": 1,
+  "per_page": 50,
+  "total_pages": 74
+}
+
+============================================================
+5. REFERENCES
+============================================================
+Allowed tables:
+titles, designations, departments, institutes, regional_stations, units, contact_types, contact_statuses
+
+List tables:
+GET https://agristaff.olexto.com/api/references.php
+
+List items:
+GET https://agristaff.olexto.com/api/references.php?table=titles
+GET https://agristaff.olexto.com/api/references.php?table=units&search=library&page=1&per_page=50
+
+One item:
+GET https://agristaff.olexto.com/api/references.php?table=titles&id=2
+
+Create, update, and delete are admin-only.
+The mobile app should only read references.
+
+============================================================
+6. VERSIONS
+============================================================
+List:
+GET https://agristaff.olexto.com/api/versions.php?page=1&limit=20
+
+One snapshot:
+GET https://agristaff.olexto.com/api/versions.php?id=21
+
+Optional filters:
+- type     full, contacts, references
+- status   completed, in_progress, failed
+- page     Default 1
+- limit    Default 20, maximum 100
+
+============================================================
+7. ERRORS
+============================================================
+401  Missing or invalid token, expired or disabled token, or token sent in the query string
+403  Mobile token used for a write, logged-in browser user lacks permission, or CSRF failed
+404  Unknown API path or missing snapshot
+405  Method not allowed
+429  Rate limited
+
+Rate limits:
+- 100 requests per 60 seconds per IP
+- 100 requests per 60 seconds per token
+- 20 failed token attempts per 15 minutes per IP
+
+============================================================
+8. CURL EXAMPLES
+============================================================
+curl -H "X-Api-Token: YOUR_API_TOKEN" "https://agristaff.olexto.com/api/contacts.php?page=1&per_page=50"
+
+curl -H "Authorization: Bearer YOUR_API_TOKEN" "https://agristaff.olexto.com/api/references.php"
+
+curl -H "X-Api-Token: YOUR_API_TOKEN" "https://agristaff.olexto.com/api/versions.php?page=1&limit=20"
+
+============================================================
+9. MOBILE APP CHECKLIST
+============================================================
+- Use https://agristaff.olexto.com/api
+- Send the token in a header
+- Do not send ?token=
+- Use GET only. The token is read-only
+- Contacts are GET only
+- Use pagination, per_page max 100
+- Use contact.id as the unique key
+- Use nested display_id for directory order
+- Get the real token from the project owner, not from this file

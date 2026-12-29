@@ -4,7 +4,7 @@
 <div class="page-head">
     <div>
         <h1>API documentation</h1>
-        <div class="page-kicker">Mobile-compatible endpoints. Send the API token in a header. Query-string tokens are rejected.</div>
+        <div class="page-kicker">Mobile tokens are read-only. Send the API token in a header. Query-string tokens are rejected. Reference writes need an admin login.</div>
     </div>
 </div>
 <div class="card p-3 mb-3">
@@ -13,7 +13,7 @@
     <h2 class="h6">Authentication</h2>
     <pre class="docs">X-Api-Token: YOUR_API_TOKEN
 Authorization: Bearer YOUR_API_TOKEN</pre>
-    <p class="mb-0 text-muted">Logged-in admin sessions can also call GET endpoints. Write requests from a browser session need a CSRF token. Rate limit: 100 requests per 60 seconds. Failed tokens: 20 attempts per 15 minutes.</p>
+    <p class="mb-0 text-muted">The mobile API token can only read contacts, references, and versions. Create, update, and delete on references need an admin login and CSRF token. Tokens can be disabled, expired, or rotated from API tokens. Rate limit: 100 requests per 60 seconds per IP and per token. Failed tokens: 20 attempts per 15 minutes. All API timestamps use Sri Lanka time (Asia/Colombo).</p>
 </div>
 
 <div class="card p-3 mb-3">
@@ -76,7 +76,7 @@ GET {{ $baseUrl }}/references.php?table=departments&amp;sort_by=display_index</p
         <span class="method method-delete">DELETE</span>
         <code>/api/references.php?table=titles</code>
     </div>
-    <p>POST/PUT body: <code>{"name":"New title"}</code>. PUT and DELETE also need <code>id</code>. Delete is blocked while contacts still use the item. Names cannot exceed the table length (titles 50, types/statuses 100, others 255).</p>
+    <p>GET works with the mobile token. POST, PUT, and DELETE need an admin login and CSRF token. A mobile token returns 403. POST/PUT body: <code>{"name":"New title"}</code>. PUT and DELETE also need <code>id</code>. Delete is blocked while contacts still use the item. Names cannot exceed the table length (titles 50, types/statuses 100, others 255).</p>
 </div>
 
 <div class="card p-3 mb-3">
@@ -91,8 +91,8 @@ GET {{ $baseUrl }}/versions.php?id=21</pre>
     <ul class="mb-0">
         <li>200 / 201 success</li>
         <li>400 invalid table, missing name, or invalid id</li>
-        <li>401 missing or invalid token</li>
-        <li>403 session user lacks permission, or CSRF failed</li>
+        <li>401 missing, invalid, expired, or disabled token</li>
+        <li>403 token write attempt, session user lacks permission, or CSRF failed</li>
         <li>404 unknown API path or missing snapshot</li>
         <li>405 method not allowed</li>
         <li>429 rate limited</li>

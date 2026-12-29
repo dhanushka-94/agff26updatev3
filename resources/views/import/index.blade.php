@@ -32,7 +32,7 @@
             <tr>
                 <td><a href="{{ route('import.show', $import) }}">{{ $import->file_name }}</a></td>
                 <td>{{ $import->records_imported }}</td>
-                <td>{{ $import->import_date }}</td>
+                <td>{{ lk_datetime($import->import_date) }}</td>
                 <td class="text-end">
                     <a class="btn btn-sm btn-outline-success" href="{{ route('import.show', $import) }}">Open</a>
                     @if($canManage)

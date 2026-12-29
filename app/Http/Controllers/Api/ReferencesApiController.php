@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Support\ApiResponse;
 use App\Support\DisplayOrder;
+use App\Support\LankaTime;
 use App\Support\ReferenceCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -165,6 +166,11 @@ class ReferencesApiController extends Controller
         foreach (['id', 'display_index'] as $key) {
             if (array_key_exists($key, $data)) {
                 $data[$key] = ApiResponse::intOrNull($data[$key]);
+            }
+        }
+        foreach (['created_at', 'updated_at'] as $key) {
+            if (!empty($data[$key])) {
+                $data[$key] = LankaTime::api($data[$key]);
             }
         }
         return $data;

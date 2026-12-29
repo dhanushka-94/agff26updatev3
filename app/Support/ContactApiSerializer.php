@@ -41,7 +41,7 @@ class ContactApiSerializer
             ],
             'address' => $contact->address,
             'description' => $contact->description,
-            'created_at' => optional($contact->created_at)->format('Y-m-d H:i:s') ?? (string) $contact->created_at,
+            'created_at' => LankaTime::api($contact->created_at ?: $contact->getRawOriginal('created_at')),
         ];
     }
 

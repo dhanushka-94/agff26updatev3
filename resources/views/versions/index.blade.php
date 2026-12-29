@@ -27,7 +27,7 @@
                 <td><a href="{{ route('versions.show', $snapshot) }}">{{ $snapshot->version_name }}</a></td>
                 <td>{{ $snapshot->snapshot_type }}</td>
                 <td>{{ $snapshot->contacts_count }}</td>
-                <td>{{ $snapshot->created_at }}</td>
+                <td>{{ lk_datetime($snapshot->created_at) }}</td>
                 <td class="text-end text-nowrap">
                     @canperm('versions.restore')
                     <a class="btn btn-sm btn-outline-success" href="{{ route('versions.restore', $snapshot) }}">Restore</a>

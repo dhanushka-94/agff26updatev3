@@ -30,19 +30,24 @@ Keep the same endpoint URLs and JSON shape as the previous PHP system.
 Base URL:
 {$baseUrl}
 
-Endpoints:
+Mobile endpoints (read-only token):
 - GET    {$baseUrl}/contacts.php
 - GET    {$baseUrl}/references.php
+- GET    {$baseUrl}/versions.php
+
+Admin-only reference writes (login + CSRF, not the mobile token):
 - POST   {$baseUrl}/references.php
 - PUT    {$baseUrl}/references.php
 - DELETE {$baseUrl}/references.php
-- GET    {$baseUrl}/versions.php
 
 Contacts and versions are read-only.
 POST, PUT, PATCH, and DELETE on contacts.php or versions.php return 405.
 PATCH on references.php returns 405.
+A mobile API token cannot create, update, or delete references. That returns 403.
 
-Timezone: Asia/Colombo
+Timezone: Asia/Colombo (Sri Lanka)
+Date display: DD/MM/YYYY, h:mm AM/PM
+API timestamps: YYYY-MM-DD HH:MM:SS in Sri Lanka time
 Response format: JSON
 Envelope:
 {
@@ -57,6 +62,7 @@ Envelope:
 2. AUTHENTICATION
 ============================================================
 Send the API token in a header. Do not put the token in the query string.
+The mobile API token is read-only. It can call GET and HEAD only.
 
 Header option 1:
 X-Api-Token: YOUR_API_TOKEN
@@ -68,12 +74,19 @@ Rejected:
 GET {$baseUrl}/contacts.php?token=YOUR_API_TOKEN
 This returns 401. Query-string tokens are not accepted.
 
+POST, PUT, or DELETE with the mobile token:
+This returns 403. The token is read-only.
+
 Logged-in admin browser sessions can also call GET endpoints.
-Browser write requests also need a CSRF token.
-Mobile apps should use the API token header.
+Reference writes need an admin login with references.edit and a CSRF token.
+Mobile apps should use the API token header for reads only.
+
+Tokens can be disabled, expired, or rotated from the admin API tokens page.
+An expired or disabled token returns 401.
 
 Rate limits:
 - 100 requests per 60 seconds per IP
+- 100 requests per 60 seconds per token
 - 20 failed token attempts per 15 minutes per IP
 
 ============================================================
@@ -186,8 +199,9 @@ Item fields:
 - created_at / updated_at when present
 
 4.3 Create item
+Admin login required. Mobile token returns 403.
 POST {$baseUrl}/references.php?table=titles
-X-Api-Token: YOUR_API_TOKEN
+Cookie session + X-CSRF-Token
 Content-Type: application/json
 
 {
@@ -198,8 +212,9 @@ Success: 201
 The new item is added at the end of that table's display order.
 
 4.4 Update item
+Admin login required. Mobile token returns 403.
 PUT {$baseUrl}/references.php?table=titles
-X-Api-Token: YOUR_API_TOKEN
+Cookie session + X-CSRF-Token
 Content-Type: application/json
 
 {
@@ -211,8 +226,9 @@ Success: 200
 Updating a name also updates matching contact text fields.
 
 4.5 Delete item
+Admin login required. Mobile token returns 403.
 DELETE {$baseUrl}/references.php?table=titles&id=12
-X-Api-Token: YOUR_API_TOKEN
+Cookie session + X-CSRF-Token
 
 Success: 200
 Delete is blocked while contacts still use the item.
@@ -297,6 +313,14 @@ POST/PUT/PATCH/DELETE on versions.php return 405.
   "error": "Authentication failed"
 }
 
+403 Read-only token
+{
+  "status": "error",
+  "timestamp": "2026-12-29 20:00:00",
+  "message": "Forbidden: this API token is read-only",
+  "error": "Authorization failed"
+}
+
 403 Forbidden
 {
   "status": "error",
@@ -334,8 +358,8 @@ POST/PUT/PATCH/DELETE on versions.php return 405.
 ============================================================
 200 / 201  Success
 400        Invalid table, missing name, invalid id, or validation error
-401        Missing or invalid token
-403        Session user lacks permission, or CSRF failed
+401        Missing, invalid, expired, or disabled token
+403        Token write attempt, session user lacks permission, or CSRF failed
 404        Unknown API path or missing snapshot
 405        Method not allowed
 429        Rate limited
@@ -349,18 +373,8 @@ curl -H "Authorization: Bearer YOUR_API_TOKEN" "{$baseUrl}/references.php"
 
 curl -H "X-Api-Token: YOUR_API_TOKEN" "{$baseUrl}/references.php?table=titles"
 
-curl -X POST "{$baseUrl}/references.php?table=titles" ^
-  -H "X-Api-Token: YOUR_API_TOKEN" ^
-  -H "Content-Type: application/json" ^
-  -d "{\"name\":\"New title\"}"
-
-curl -X PUT "{$baseUrl}/references.php?table=titles" ^
-  -H "X-Api-Token: YOUR_API_TOKEN" ^
-  -H "Content-Type: application/json" ^
-  -d "{\"id\":12,\"name\":\"Updated title\"}"
-
-curl -X DELETE "{$baseUrl}/references.php?table=titles&id=12" ^
-  -H "X-Api-Token: YOUR_API_TOKEN"
+# Mobile token POST/PUT/DELETE on references.php returns 403.
+# Reference writes need an admin login and CSRF token.
 
 curl -H "X-Api-Token: YOUR_API_TOKEN" "{$baseUrl}/versions.php?page=1&limit=20"
 
@@ -372,7 +386,9 @@ curl -H "X-Api-Token: YOUR_API_TOKEN" "{$baseUrl}/versions.php?id=21"
 - Keep using /api/contacts.php, /api/references.php, and /api/versions.php
 - Send the token in X-Api-Token or Authorization: Bearer
 - Do not send token as ?token=
+- The mobile token is read-only. Use GET only
 - Contacts are GET only
+- Reference create, update, and delete are admin-only
 - Use pagination. per_page maximum is 100
 - Use contact.id as the unique record key
 - Use nested reference display_id when showing directory order

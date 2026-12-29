@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Support\Access;
 use App\Support\ApiResponse;
+use App\Support\ApiTokenStore;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,8 +33,8 @@ class ApiCompatAuth
         }
 
         $provided = $this->providedToken($request);
-        $expected = (string) config('agristaff.api_token');
-        $tokenOk = $expected !== '' && $provided !== '' && hash_equals($expected, $provided);
+        $apiToken = $provided !== '' ? ApiTokenStore::authenticate($provided) : null;
+        $tokenOk = $apiToken !== null;
 
         if ($provided !== '' && !$tokenOk) {
             if (RateLimiter::tooManyAttempts('api_auth_fail:'.$identity, 20)) {
@@ -42,6 +43,20 @@ class ApiCompatAuth
             }
             RateLimiter::hit('api_auth_fail:'.$identity, 15 * 60);
             return ApiResponse::error(401, 'Unauthorized: Invalid or missing API credentials', 'Authentication failed');
+        }
+
+        if ($tokenOk) {
+            $tokenKey = 'api_rate_token:'.($apiToken->id ?: 'env');
+            if (RateLimiter::tooManyAttempts($tokenKey, 100)) {
+                return ApiResponse::error(429, 'Too many API requests. Try again in a minute.', 'Rate limit exceeded')
+                    ->header('Retry-After', '60');
+            }
+            RateLimiter::hit($tokenKey, 60);
+            ApiTokenStore::touch($apiToken);
+
+            if (!in_array(strtoupper($request->method()), ['GET', 'HEAD'], true)) {
+                return ApiResponse::error(403, 'Forbidden: this API token is read-only', 'Authorization failed');
+            }
         }
 
         $sessionUser = Auth::guard('web')->user();

@@ -40,7 +40,7 @@ class Insights
         $withDepartment = (int) DB::table('contacts')->whereNotNull('department_id')->count();
 
         return [
-            'generated_at' => now()->toIso8601String(),
+            'generated_at' => LankaTime::api(),
             'totals' => [
                 'contacts' => $totalContacts,
                 'imports' => $totalImports,

@@ -116,6 +116,10 @@
                         <span class="nav-ico"><i class="bi bi-person-gear"></i></span>
                         <span>Users</span>
                     </a>
+                    <a class="side-link {{ request()->routeIs('api-tokens.*') ? 'active' : '' }}" href="{{ route('api-tokens.index') }}">
+                        <span class="nav-ico"><i class="bi bi-key"></i></span>
+                        <span>API tokens</span>
+                    </a>
                     <a class="side-link {{ request()->routeIs('logs.*') ? 'active' : '' }}" href="{{ route('logs.index') }}">
                         <span class="nav-ico"><i class="bi bi-journal-text"></i></span>
                         <span>Logs</span>

@@ -20,7 +20,7 @@
             <tbody>
             @forelse($logs as $log)
                 <tr>
-                    <td class="text-nowrap">{{ $log->created_at }}</td>
+                    <td class="text-nowrap">{{ lk_datetime($log->created_at) }}</td>
                     <td>{{ $log->username }}</td>
                     <td><span class="action-chip">{{ $log->action }}</span> <span class="small text-muted">{{ $log->entity_type }}</span></td>
                     <td class="small">{{ \Illuminate\Support\Str::limit($log->details, 180) }}</td>

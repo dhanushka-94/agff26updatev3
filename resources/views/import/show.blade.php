@@ -4,7 +4,7 @@
 <div class="page-head">
     <div>
         <h1>{{ $import->file_name }}</h1>
-        <div class="page-kicker">{{ $import->records_imported }} records · {{ $import->import_date }}</div>
+        <div class="page-kicker">{{ $import->records_imported }} records · {{ lk_datetime($import->import_date) }}</div>
     </div>
     <div class="page-actions">
         <a class="btn btn-outline-secondary" href="{{ route('import.index') }}">Back</a>

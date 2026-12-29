@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Support\ApiResponse;
 use App\Support\ContactApiSerializer;
+use App\Support\LankaTime;
 use Illuminate\Http\Request;
 
 class ContactsApiController extends Controller
@@ -15,7 +16,7 @@ class ContactsApiController extends Controller
         if (!$request->isMethod('GET') && !$request->isMethod('HEAD')) {
             return ApiResponse::make([
                 'status' => 'error',
-                'timestamp' => now()->format('Y-m-d H:i:s'),
+                'timestamp' => LankaTime::api(),
                 'message' => 'Method Not Allowed',
                 'error' => 'Only GET requests are supported for contacts',
             ], 405);

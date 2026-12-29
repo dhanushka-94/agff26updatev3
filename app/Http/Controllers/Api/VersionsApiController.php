@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\VersionSnapshot;
 use App\Support\ApiResponse;
+use App\Support\LankaTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,7 @@ class VersionsApiController extends Controller
         if (!$request->isMethod('GET') && !$request->isMethod('HEAD')) {
             return ApiResponse::make([
                 'status' => 'error',
-                'timestamp' => now()->format('Y-m-d H:i:s'),
+                'timestamp' => LankaTime::api(),
                 'message' => 'Method Not Allowed',
                 'error' => 'Only GET requests are supported for version data',
             ], 405);
@@ -28,7 +29,7 @@ class VersionsApiController extends Controller
                 if (!$snapshot) {
                     return ApiResponse::make([
                         'status' => 'error',
-                        'timestamp' => now()->format('Y-m-d H:i:s'),
+                        'timestamp' => LankaTime::api(),
                         'message' => 'Snapshot not found',
                         'error' => 'No snapshot with ID '.$snapshotId.' exists',
                     ], 404);
@@ -72,7 +73,7 @@ class VersionsApiController extends Controller
             'version_name' => $snapshot->version_name,
             'version_description' => $snapshot->version_description,
             'created_by' => (int) $snapshot->created_by,
-            'created_at' => optional($snapshot->created_at)->format('Y-m-d H:i:s') ?? (string) $snapshot->getRawOriginal('created_at'),
+            'created_at' => LankaTime::api($snapshot->created_at ?: $snapshot->getRawOriginal('created_at')),
             'snapshot_type' => $snapshot->snapshot_type,
             'status' => $snapshot->status,
             'contacts_count' => (int) $snapshot->contacts_count,

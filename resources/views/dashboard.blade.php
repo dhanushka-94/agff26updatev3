@@ -40,7 +40,7 @@
                 <div class="d-flex justify-content-between gap-2 py-2 border-bottom">
                     <div class="min-w-0">
                         <a href="{{ route('import.show', $import->id) }}">{{ $import->file_name }}</a>
-                        <div class="small text-muted">{{ $import->import_date }}</div>
+                        <div class="small text-muted">{{ lk_datetime($import->import_date) }}</div>
                     </div>
                     <span class="id-pill">{{ $import->records_imported }}</span>
                 </div>

@@ -34,6 +34,7 @@
         <div class="detail-item"><div class="k">Official email</div><div class="v">{{ $contact->officialEmail ?: '—' }}</div></div>
         <div class="detail-item detail-span"><div class="k">Address</div><div class="v">{{ $contact->address ?: '—' }}</div></div>
         <div class="detail-item detail-span"><div class="k">Description</div><div class="v">{{ $contact->description ?: '—' }}</div></div>
+        <div class="detail-item"><div class="k">Created</div><div class="v">{{ lk_datetime($contact->created_at) }}</div></div>
     </div>
 </div>
 @endsection

@@ -15,7 +15,7 @@ class ApiResponse
     {
         return self::make([
             'status' => 'error',
-            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'timestamp' => LankaTime::api(),
             'message' => $message,
             'error' => $error,
         ], $status);
@@ -25,7 +25,7 @@ class ApiResponse
     {
         $payload = [
             'status' => 'success',
-            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'timestamp' => LankaTime::api(),
             'data' => $data,
             'meta' => $meta,
         ];

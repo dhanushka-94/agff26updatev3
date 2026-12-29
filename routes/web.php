@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ApiDocsController;
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
@@ -64,6 +65,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/users', [UserController::class, 'store'])->middleware('permission:users.manage')->name('users.store');
     Route::put('/users/{user}', [UserController::class, 'update'])->middleware('permission:users.manage')->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->middleware('permission:users.manage')->name('users.destroy');
+
+    Route::get('/api-tokens', [ApiTokenController::class, 'index'])->middleware('permission:users.manage')->name('api-tokens.index');
+    Route::post('/api-tokens', [ApiTokenController::class, 'store'])->middleware('permission:users.manage')->name('api-tokens.store');
+    Route::put('/api-tokens/{apiToken}', [ApiTokenController::class, 'update'])->middleware('permission:users.manage')->name('api-tokens.update');
+    Route::post('/api-tokens/{apiToken}/rotate', [ApiTokenController::class, 'rotate'])->middleware('permission:users.manage')->name('api-tokens.rotate');
 
     Route::get('/logs', [ActivityLogController::class, 'index'])->middleware('permission:users.manage')->name('logs.index');
 });
